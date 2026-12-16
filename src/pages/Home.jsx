@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Plus, Home as HomeIcon } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { createPageUrl } from '@/utils';
 import { initSettings } from '../components/db/database';
 import { searchHouseholds, getRecentHouseholds, getHouseholdByNumber, createHousehold, countPeopleInHousehold } from '../components/db/householdOps';
 import { getSetting } from '../components/db/database';
 import HouseholdCard from '../components/census/HouseholdCard';
 import StatusBar from '../components/ui/StatusBar';
+
+const EASE = [0.22, 1, 0.36, 1];
 
 export default function Home() {
   const navigate = useNavigate();
@@ -51,73 +54,104 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900" dir="rtl">
+    <div className="min-h-screen bg-background" dir="rtl">
       {/* Header */}
-      <div className="bg-white dark:bg-slate-800 px-4 pb-6 shadow-sm page-header">
+      <div className="bg-card px-4 pb-6 border-b border-border page-header">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center">
-              <HomeIcon className="w-5 h-5 text-white" />
+            <div className="w-9 h-9 bg-primary rounded-xl flex items-center justify-center">
+              <HomeIcon className="w-5 h-5 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white leading-tight">מיפוי אוכלוסייה</h1>
-              <p className="text-xs text-slate-400">Field Census App</p>
+              <h1 className="text-lg font-bold text-foreground leading-tight">מיפוי אוכלוסייה</h1>
+              <p className="text-xs text-muted-foreground">Field Census App</p>
             </div>
           </div>
           <StatusBar />
         </div>
 
+        <label htmlFor="house-search" className="sr-only">מספר בית</label>
         <div className="relative">
-          <Search className="absolute right-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+          <Search className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
           <input
+            id="house-search"
             type="number"
             inputMode="numeric"
+            enterKeyHint="go"
             value={query}
             onChange={e => setQuery(e.target.value)}
             onKeyDown={e => e.key === 'Enter' && handleOpenOrCreate()}
             placeholder="הכנס מספר בית..."
-            className="w-full pr-11 pl-4 py-4 bg-slate-100 dark:bg-slate-700 dark:text-white rounded-2xl text-xl font-bold text-slate-900 placeholder-slate-400 outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white dark:focus:bg-slate-600 transition-all"
+            className="w-full h-16 pr-12 pl-4 bg-muted border-2 border-transparent rounded-2xl text-2xl font-bold tabular-nums text-foreground placeholder:text-lg placeholder:font-medium placeholder:text-muted-foreground outline-none focus:border-foreground focus:bg-card transition-colors duration-150 ease-out"
           />
         </div>
 
-        {query.trim() && (
-          <button
-            onClick={handleOpenOrCreate}
-            disabled={creating}
-            className="w-full mt-3 py-3.5 bg-blue-600 text-white rounded-2xl font-bold text-base active:scale-[0.98] transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2 select-none"
-          >
-            <Plus className="w-5 h-5" />
-            {creating ? 'יוצר...' : `פתח / צור בית ${query}`}
-          </button>
-        )}
+        <AnimatePresence initial={false}>
+          {query.trim() && (
+            <motion.button
+              key="open-create"
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: EASE }}
+              whileTap={{ scale: 0.97 }}
+              onClick={handleOpenOrCreate}
+              disabled={creating}
+              className="w-full h-14 mt-3 bg-primary text-primary-foreground rounded-2xl font-bold text-lg flex items-center justify-center gap-2 select-none disabled:opacity-60"
+            >
+              <Plus className="w-6 h-6" strokeWidth={2.5} />
+              {creating ? 'פותח...' : <span>פתח / צור בית <span className="tabular-nums">{query}</span></span>}
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* List */}
       <div className="px-4 py-5">
-        <h2 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">
+        <h2 className="text-sm font-semibold text-muted-foreground mb-3">
           {query.trim() ? 'תוצאות חיפוש' : 'בתים אחרונים'}
         </h2>
 
-        {loading ? (
-          <div className="space-y-3">
-            {[1, 2, 3].map(i => <div key={i} className="bg-white dark:bg-slate-800 rounded-2xl p-4 h-20 animate-pulse" />)}
+        {/* Skeleton only before the first list arrives; searching keeps the old rows until new ones land. */}
+        {loading && households.length === 0 ? (
+          <div className="space-y-2" aria-busy="true" aria-label="טוען בתים">
+            {[1, 2, 3].map(i => (
+              <div key={i} className="bg-card border border-border rounded-2xl p-4 h-[84px] flex flex-col justify-center gap-2.5">
+                <div className="h-5 w-24 rounded-md bg-muted animate-pulse" />
+                <div className="h-3.5 w-40 rounded-md bg-muted animate-pulse" />
+              </div>
+            ))}
           </div>
         ) : households.length === 0 ? (
-          <div className="text-center py-16 text-slate-400">
-            <HomeIcon className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">{query ? 'לא נמצאו תוצאות' : 'אין בתים עדיין'}</p>
-            <p className="text-xs mt-1">הכנס מספר בית למעלה כדי להתחיל</p>
+          <div className="flex flex-col items-center text-center py-14 px-6">
+            <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+              <HomeIcon className="w-7 h-7 text-muted-foreground" />
+            </div>
+            <p className="text-base font-semibold text-foreground">
+              {query.trim() ? <>בית <span className="tabular-nums">{query}</span> עוד לא קיים</> : 'אין בתים עדיין'}
+            </p>
+            <p className="text-sm text-muted-foreground mt-1 max-w-[30ch]">
+              {query.trim() ? 'לחץ "פתח / צור בית" כדי לפתוח אותו' : 'הקלד מספר בית בשדה למעלה ולחץ Enter כדי לפתוח בית'}
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
-            {households.map(h => (
-              <HouseholdCard
-                key={h.id}
-                household={h}
-                peopleCount={peopleCounts[h.id] || 0}
-                onClick={() => navigate(createPageUrl(`HouseholdDetail?id=${h.id}`))}
-              />
-            ))}
+          <div className="space-y-2">
+            <AnimatePresence initial={false}>
+              {households.map((h, i) => (
+                <motion.div
+                  key={h.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0, transition: { duration: 0.22, ease: EASE, delay: Math.min(i, 8) * 0.04 } }}
+                  exit={{ opacity: 0, transition: { duration: 0.16, ease: EASE } }}
+                >
+                  <HouseholdCard
+                    household={h}
+                    peopleCount={peopleCounts[h.id] || 0}
+                    onClick={() => navigate(createPageUrl(`HouseholdDetail?id=${h.id}`))}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
         )}
       </div>

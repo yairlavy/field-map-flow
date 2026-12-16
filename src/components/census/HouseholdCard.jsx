@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Users, Clock, ChevronLeft } from 'lucide-react';
+import { Users, Clock, ChevronLeft } from 'lucide-react';
 
 function timeAgo(dateStr) {
   if (!dateStr) return '';
@@ -15,24 +15,24 @@ export default function HouseholdCard({ household, peopleCount, onClick }) {
   return (
     <button
       onClick={onClick}
-      className="w-full text-right bg-white rounded-2xl p-4 shadow-sm border border-slate-100 active:scale-[0.98] transition-all flex items-center gap-3"
+      className="w-full min-h-[84px] text-right bg-card rounded-2xl px-4 py-3.5 border border-border active:scale-[0.97] active:bg-muted transition-transform duration-150 ease-out flex items-center gap-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <span className="text-lg font-bold text-slate-900">בית {household.houseNumber}</span>
+        <div className="flex items-baseline gap-2">
+          <span className="text-xl font-bold text-foreground">בית <span className="tabular-nums">{household.houseNumber}</span></span>
           {household.area && (
-            <span className="text-xs bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{household.area}</span>
+            <span className="text-sm font-medium text-muted-foreground truncate">{household.area}</span>
           )}
         </div>
         {household.address && (
-          <p className="text-sm text-slate-500 truncate">{household.address}</p>
+          <p className="text-sm text-muted-foreground truncate mt-0.5">{household.address}</p>
         )}
-        <div className="flex items-center gap-3 mt-2 text-xs text-slate-400">
-          <span className="flex items-center gap-1"><Users className="w-3 h-3" />{peopleCount} אנשים</span>
-          <span className="flex items-center gap-1"><Clock className="w-3 h-3" />{timeAgo(household.updatedAt)}</span>
+        <div className="flex items-center gap-4 mt-1.5 text-sm text-muted-foreground">
+          <span className="flex items-center gap-1.5"><Users className="w-4 h-4" /><span className="font-semibold text-foreground tabular-nums">{peopleCount}</span> אנשים</span>
+          <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" />{timeAgo(household.updatedAt)}</span>
         </div>
       </div>
-      <ChevronLeft className="w-5 h-5 text-slate-300 flex-shrink-0" />
+      <ChevronLeft className="w-6 h-6 text-muted-foreground flex-shrink-0" />
     </button>
   );
 }

@@ -52,49 +52,49 @@ export default function EditHousehold() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900" dir="rtl">
-      <div className="bg-white dark:bg-slate-800 px-4 pb-5 shadow-sm page-header">
+    <div className="min-h-screen bg-background" dir="rtl">
+      <div className="bg-card px-4 pb-5 border-b border-border page-header">
         <div className="flex items-center justify-between mb-4">
-          <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 select-none">
-            <ArrowRight className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+          <button onClick={() => navigate(-1)} aria-label="חזרה" className="w-12 h-12 flex items-center justify-center rounded-xl bg-muted text-foreground select-none active:scale-[0.97] transition-transform duration-150 ease-out">
+            <ArrowRight className="w-6 h-6" />
           </button>
-          <h1 className="text-base font-bold text-slate-900 dark:text-white">עריכת בית</h1>
+          <h1 className="text-lg font-bold text-foreground">עריכת בית</h1>
           <StatusBar />
         </div>
       </div>
 
       <div className="px-4 py-6 space-y-4">
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">מספר בית *</label>
-          <input type="text" value={form.houseNumber} onChange={e => set('houseNumber', e.target.value)} className="w-full px-4 py-3.5 bg-white dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-2xl text-xl font-bold text-slate-900 outline-none focus:ring-2 focus:ring-blue-500" placeholder="מספר בית" />
+          <label htmlFor="h-number" className="block text-sm font-semibold text-foreground mb-1.5">מספר בית *</label>
+          <input id="h-number" type="text" inputMode="numeric" value={form.houseNumber} onChange={e => set('houseNumber', e.target.value)} className="w-full h-12 px-4 bg-card border border-input rounded-xl text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-ring transition-colors duration-150 ease-out h-14 text-xl font-bold tabular-nums" placeholder="מספר בית" />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">אזור / שכונה</label>
-          <input type="text" value={form.area} onChange={e => set('area', e.target.value)} className="w-full px-4 py-3 bg-white dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-2xl text-slate-900 outline-none focus:ring-2 focus:ring-blue-500" placeholder="שם האזור" />
+          <label htmlFor="h-area" className="block text-sm font-semibold text-foreground mb-1.5">אזור / שכונה</label>
+          <input id="h-area" type="text" value={form.area} onChange={e => set('area', e.target.value)} className="w-full h-12 px-4 bg-card border border-input rounded-xl text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-ring transition-colors duration-150 ease-out" placeholder="שם האזור" />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">כתובת</label>
-          <input type="text" value={form.address} onChange={e => set('address', e.target.value)} className="w-full px-4 py-3 bg-white dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-2xl text-slate-900 outline-none focus:ring-2 focus:ring-blue-500" placeholder="כתובת מלאה" />
+          <label htmlFor="h-address" className="block text-sm font-semibold text-foreground mb-1.5">כתובת</label>
+          <input id="h-address" type="text" value={form.address} onChange={e => set('address', e.target.value)} className="w-full h-12 px-4 bg-card border border-input rounded-xl text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-ring transition-colors duration-150 ease-out" placeholder="כתובת מלאה" />
         </div>
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">מיקום GPS</label>
+          <p className="block text-sm font-semibold text-foreground mb-1.5">מיקום GPS</p>
           <div className="flex gap-3">
-            <input type="text" value={form.gpsLat} readOnly className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl text-slate-500 text-sm" placeholder="קו רוחב" />
-            <input type="text" value={form.gpsLng} readOnly className="flex-1 px-4 py-3 bg-slate-100 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-2xl text-slate-500 text-sm" placeholder="קו אורך" />
-            <button onClick={captureGPS} disabled={gpsLoading} className="px-4 py-3 bg-blue-50 dark:bg-blue-900/40 text-blue-600 rounded-2xl font-medium text-sm active:scale-95 transition-transform flex items-center gap-1 select-none">
-              <MapPin className="w-4 h-4" />
+            <input type="text" value={form.gpsLat} readOnly aria-label="קו רוחב" className="flex-1 min-w-0 h-12 px-3 bg-muted border border-border rounded-xl text-foreground text-sm tabular-nums" dir="ltr" placeholder="קו רוחב" />
+            <input type="text" value={form.gpsLng} readOnly aria-label="קו אורך" className="flex-1 min-w-0 h-12 px-3 bg-muted border border-border rounded-xl text-foreground text-sm tabular-nums" dir="ltr" placeholder="קו אורך" />
+            <button onClick={captureGPS} disabled={gpsLoading} className="h-12 px-4 bg-foreground text-background rounded-xl font-semibold text-base active:scale-[0.97] transition-transform duration-150 ease-out flex items-center gap-1.5 select-none disabled:opacity-60">
+              <MapPin className="w-5 h-5" />
               {gpsLoading ? '...' : 'לכוד'}
             </button>
           </div>
         </div>
         <div>
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">הערות</label>
-          <textarea value={form.notes} onChange={e => set('notes', e.target.value)} rows={3} className="w-full px-4 py-3 bg-white dark:bg-slate-700 dark:text-white border border-slate-200 dark:border-slate-600 rounded-2xl text-slate-900 outline-none focus:ring-2 focus:ring-blue-500 resize-none" placeholder="הערות נוספות..." />
+          <label htmlFor="h-notes" className="block text-sm font-semibold text-foreground mb-1.5">הערות</label>
+          <textarea id="h-notes" value={form.notes} onChange={e => set('notes', e.target.value)} rows={3} className="w-full px-4 py-3 bg-card border border-input rounded-xl text-base text-foreground placeholder:text-muted-foreground outline-none focus:border-foreground focus:ring-1 focus:ring-ring resize-none" placeholder="הערות נוספות..." />
         </div>
 
-        {error && <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm">{error}</div>}
+        {error && <div role="alert" className="p-3 bg-destructive/10 rounded-xl text-destructive text-sm font-semibold">{error}</div>}
 
-        <button onClick={handleSave} disabled={saving} className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold text-base active:scale-[0.98] transition-all shadow-lg shadow-blue-200 flex items-center justify-center gap-2 select-none">
+        <button onClick={handleSave} disabled={saving} className="w-full h-14 bg-primary text-primary-foreground rounded-2xl font-bold text-lg active:scale-[0.97] transition-transform duration-150 ease-out disabled:opacity-60 flex items-center justify-center gap-2 select-none">
           <Save className="w-5 h-5" />
           {saving ? 'שומר...' : 'שמור שינויים'}
         </button>

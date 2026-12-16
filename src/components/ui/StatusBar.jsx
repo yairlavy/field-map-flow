@@ -12,8 +12,8 @@ export default function StatusBar({ screen }) {
   }, []);
 
   return (
-    <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${online ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${online ? 'bg-emerald-500' : 'bg-amber-500 animate-pulse'}`} />
+    <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${online ? 'bg-ok/15 text-ok' : 'bg-warn/20 text-foreground'}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${online ? 'bg-ok' : 'bg-warn animate-pulse'}`} />
       {online ? 'מקוון' : 'לא מקוון'}
     </div>
   );
