@@ -38,20 +38,21 @@ export default function PhotoCapture({ value, onChange }) {
     <div className="flex flex-col items-center gap-3">
       {preview ? (
         <div className="relative w-full max-w-xs">
-          <img src={preview} alt="תצלום" className="w-full h-56 object-cover rounded-2xl shadow-lg border-2 border-white" />
+          <img src={preview} alt="תצלום" className="w-full h-56 object-cover rounded-2xl" />
           <button
             type="button"
+            aria-label="הסר תמונה וצלם מחדש"
             onClick={() => { setPreview(null); onChange(null); }}
-            className="absolute top-2 left-2 bg-white/90 backdrop-blur rounded-full p-1.5 shadow-md text-red-500"
+            className="absolute top-2 left-2 w-12 h-12 flex items-center justify-center bg-card rounded-full text-destructive active:scale-[0.97] transition-transform duration-150 ease-out"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-5 h-5" />
           </button>
         </div>
       ) : (
-        <div className="w-full max-w-xs h-48 rounded-2xl border-2 border-dashed border-slate-300 flex items-center justify-center bg-slate-50 text-slate-400">
+        <div className="w-full max-w-xs h-48 rounded-2xl border-2 border-dashed border-input flex items-center justify-center bg-background text-muted-foreground">
           <div className="flex flex-col items-center gap-2">
             <Camera className="w-10 h-10" />
-            <span className="text-sm">אין תמונה</span>
+            <span className="text-sm font-medium">עדיין אין תמונה</span>
           </div>
         </div>
       )}
@@ -59,17 +60,17 @@ export default function PhotoCapture({ value, onChange }) {
         <button
           type="button"
           onClick={() => cameraRef.current.click()}
-          className="flex-1 flex items-center justify-center gap-2 bg-blue-600 text-white rounded-xl py-3 font-medium text-sm active:scale-95 transition-transform"
+          className="flex-1 h-12 flex items-center justify-center gap-2 bg-foreground text-background rounded-xl font-semibold text-base active:scale-[0.97] transition-transform duration-150 ease-out"
         >
-          <Camera className="w-4 h-4" />
+          <Camera className="w-5 h-5" />
           צלם
         </button>
         <button
           type="button"
           onClick={() => fileRef.current.click()}
-          className="flex-1 flex items-center justify-center gap-2 bg-slate-700 text-white rounded-xl py-3 font-medium text-sm active:scale-95 transition-transform"
+          className="flex-1 h-12 flex items-center justify-center gap-2 bg-muted text-foreground rounded-xl font-semibold text-base active:scale-[0.97] transition-transform duration-150 ease-out"
         >
-          <Image className="w-4 h-4" />
+          <Image className="w-5 h-5" />
           גלריה
         </button>
       </div>
