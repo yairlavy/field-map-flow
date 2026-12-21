@@ -1,6 +1,9 @@
 import { db, savePhoto, deletePhoto } from './database';
 import { v4 as uuidv4 } from 'uuid';
 
+const inTransaction = (work) =>
+  db.transaction('rw', db.people, db.photosStore, db.households, work);
+
 export async function createPerson(data) {
   const now = new Date().toISOString();
   const id = uuidv4();
@@ -27,14 +30,17 @@ export async function createPerson(data) {
     updatedAt: now,
   };
 
-  await db.people.add(person);
+  // All or nothing: a full disk must not leave a resident without the photo
+  await inTransaction(async () => {
+    await db.people.add(person);
 
-  if (data.photoBase64) {
-    await savePhoto(id, data.photoBase64);
-  }
+    if (data.photoBase64) {
+      await savePhoto(id, data.photoBase64);
+    }
 
-  // touch household updatedAt
-  await db.households.update(data.householdId, { updatedAt: now });
+    // touch household updatedAt
+    await db.households.update(data.householdId, { updatedAt: now });
+  });
 
   return db.people.get(id);
 }
@@ -44,27 +50,30 @@ export async function updatePerson(id, data) {
   const updates = { ...data, updatedAt: now };
   delete updates.photoBase64;
 
-  if (data.photoBase64) {
-    updates.photoFileName = `${id}.jpg`;
-    await savePhoto(id, data.photoBase64);
-  }
+  if (data.photoBase64) updates.photoFileName = `${id}.jpg`;
 
-  await db.people.update(id, updates);
+  await inTransaction(async () => {
+    if (data.photoBase64) await savePhoto(id, data.photoBase64);
 
-  const person = await db.people.get(id);
-  if (person) {
-    await db.households.update(person.householdId, { updatedAt: now });
-  }
+    await db.people.update(id, updates);
+
+    const person = await db.people.get(id);
+    if (person) {
+      await db.households.update(person.householdId, { updatedAt: now });
+    }
+  });
 
   return db.people.get(id);
 }
 
 export async function deletePerson(id) {
-  const person = await db.people.get(id);
-  if (!person) return;
-  await deletePhoto(id);
-  await db.people.delete(id);
-  await db.households.update(person.householdId, { updatedAt: new Date().toISOString() });
+  await inTransaction(async () => {
+    const person = await db.people.get(id);
+    if (!person) return;
+    await deletePhoto(id);
+    await db.people.delete(id);
+    await db.households.update(person.householdId, { updatedAt: new Date().toISOString() });
+  });
 }
 
 export async function getPeopleByHousehold(householdId) {
