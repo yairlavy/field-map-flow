@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import { saveAs } from 'file-saver';
 import { db, getPhoto } from './database';
 import { getSetting } from './database';
+import { photoRelativePath as photoPath, toCSV } from '@/lib/exportFormat';
 
 // Capacitor native file save + share (works in APK)
 import { Capacitor } from '@capacitor/core';
@@ -12,12 +13,6 @@ import { Share } from '@capacitor/share';
 
 function now() {
   return new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-');
-}
-
-function sanitizeFilename(name) {
-  if (!name) return 'unknown';
-  // For Hebrew names, use the name but replace problematic chars
-  return name.replace(/[^a-zA-Z0-9א-ת\-_.]/g, '_').substring(0, 50);
 }
 
 // ==============================
@@ -64,10 +59,6 @@ async function saveBlobCrossPlatform(blob, filename, _mime) {
 // NOTE: We now place XLSX/CSV/manifest at ZIP ROOT (not under /export),
 // so links like "photos/..." work without "../" hacks.
 // ==============================
-function computePhotoRelativePath(houseNumber, personId, fullName) {
-  return `photos/house_${houseNumber || 'unknown'}/${personId}_${sanitizeFilename(fullName)}.jpg`;
-}
-
 // Turns values that look like "=HYPERLINK(...)" into real formula cells
 function convertHyperlinkFormulaColumn(ws, colHeaderName) {
   if (!ws || !ws['!ref']) return;
@@ -107,7 +98,7 @@ export async function buildExportData() {
   const rows = people.map(p => {
     const h = householdMap[p.householdId] || {};
     const photoRelativePath = p.photoFileName
-      ? computePhotoRelativePath(h.houseNumber, p.id, p.fullName)
+      ? photoPath(h.houseNumber, p.id, p.fullName)
       : '';
 
     return {
@@ -150,12 +141,7 @@ export async function exportCSV() {
     houseNumber:'',area:'',address:'',gpsLat:'',gpsLng:'',personId:'',fullName:'',age:'',gender:'',phone:'',idNumber:'',status:'',specialNeeds:'',personNotes:'',photoFileName:'',photoRelativePath:'',photoLinkPath:'',photoLink:'',householdNotes:'',createdAt:'',updatedAt:''
   });
 
-  const csvLines = [
-    '\uFEFF' + headers.join(','),
-    ...rows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
-  ];
-
-  const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([toCSV(headers, rows)], { type: 'text/csv;charset=utf-8;' });
   const filename = `population_export_${now()}.csv`;
 
   await saveBlobCrossPlatform(blob, filename, 'text/csv');
@@ -217,7 +203,7 @@ export async function exportZIP(onProgress) {
   const deviceId = await getSetting('deviceId') || 'UNKNOWN';
 
   const zip = new JSZip();
-  const photosFolder = zip.folder('photos');
+  zip.folder('photos');
 
   // ----------------------------
   // CSV (ROOT)
@@ -225,11 +211,7 @@ export async function exportZIP(onProgress) {
   const headers = Object.keys(rows[0] || {
     houseNumber:'',area:'',address:'',gpsLat:'',gpsLng:'',personId:'',fullName:'',age:'',gender:'',phone:'',idNumber:'',status:'',specialNeeds:'',personNotes:'',photoFileName:'',photoRelativePath:'',photoLinkPath:'',photoLink:'',householdNotes:'',createdAt:'',updatedAt:''
   });
-  const csvLines = [
-    '\uFEFF' + headers.join(','),
-    ...rows.map(r => headers.map(h => `"${String(r[h] || '').replace(/"/g, '""')}"`).join(','))
-  ];
-  zip.file('population_export.csv', csvLines.join('\n'));
+  zip.file('population_export.csv', toCSV(headers, rows));
 
   // ----------------------------
   // XLSX (ROOT, with hyperlink formulas)
@@ -280,17 +262,14 @@ export async function exportZIP(onProgress) {
     if (photoData) {
       const base64 = photoData.split(',')[1] || photoData;
 
-      const houseNumber = h.houseNumber || 'unknown';
-      const houseFolder = photosFolder.folder(`house_${houseNumber}`);
-      const fname = `${p.id}_${sanitizeFilename(p.fullName)}.jpg`;
-
-      houseFolder.file(fname, base64, { base64: true });
+      const path = photoPath(h.houseNumber, p.id, p.fullName);
+      zip.file(path, base64, { base64: true });
 
       photoIndex.push({
         personId: p.id,
         houseNumber: h.houseNumber || '',
         fullName: p.fullName,
-        photoPath: `photos/house_${houseNumber}/${fname}`,
+        photoPath: path,
       });
     }
     count++;
