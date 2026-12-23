@@ -48,47 +48,41 @@ export default function ExportCenter() {
       icon: <Download className="w-6 h-6" />,
       title: 'ייצוא CSV',
       desc: 'נפתח ב-Excel, קובץ אחד עם כל האנשים',
-      color: 'bg-emerald-500',
-      light: 'bg-emerald-50 border-emerald-200 text-emerald-700',
     },
     {
       type: 'xlsx',
       icon: <FileSpreadsheet className="w-6 h-6" />,
       title: 'ייצוא Excel (XLSX)',
       desc: 'קובץ Excel עם 3 גליונות: אנשים, בתים, סיכום',
-      color: 'bg-blue-500',
-      light: 'bg-blue-50 border-blue-200 text-blue-700',
     },
     {
       type: 'zip',
       icon: <Archive className="w-6 h-6" />,
       title: 'חבילת ZIP מלאה',
       desc: 'Excel + CSV + כל התמונות + manifest.json',
-      color: 'bg-purple-500',
-      light: 'bg-purple-50 border-purple-200 text-purple-700',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900" dir="rtl">
-      <div className="bg-white dark:bg-slate-800 px-4 pb-5 shadow-sm page-header">
+    <div className="min-h-screen bg-background" dir="rtl">
+      <div className="bg-card px-4 pb-5 border-b border-border page-header">
         <div className="flex items-center justify-between mb-4">
-          <button onClick={() => navigate(createPageUrl('Home'))} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 select-none">
-            <ArrowRight className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+          <button onClick={() => navigate(createPageUrl('Home'))} aria-label="חזרה" className="w-12 h-12 flex items-center justify-center rounded-xl bg-muted text-foreground select-none active:scale-[0.97] transition-transform duration-150 ease-out">
+            <ArrowRight className="w-6 h-6" />
           </button>
-          <h1 className="text-base font-bold text-slate-900 dark:text-white">מרכז ייצוא</h1>
+          <h1 className="text-lg font-bold text-foreground">מרכז ייצוא</h1>
           <StatusBar />
         </div>
 
         {/* Stats */}
         <div className="flex gap-3">
-          <div className="flex-1 bg-slate-50 rounded-2xl p-3 text-center">
-            <p className="text-2xl font-black text-slate-900">{stats.households}</p>
-            <p className="text-xs text-slate-500 mt-0.5">בתים</p>
+          <div className="flex-1 bg-background rounded-2xl p-3 text-center">
+            <p className="text-3xl font-bold tabular-nums text-foreground">{stats.households}</p>
+            <p className="text-sm text-muted-foreground mt-0.5">בתים</p>
           </div>
-          <div className="flex-1 bg-slate-50 rounded-2xl p-3 text-center">
-            <p className="text-2xl font-black text-slate-900">{stats.people}</p>
-            <p className="text-xs text-slate-500 mt-0.5">אנשים</p>
+          <div className="flex-1 bg-background rounded-2xl p-3 text-center">
+            <p className="text-3xl font-bold tabular-nums text-foreground">{stats.people}</p>
+            <p className="text-sm text-muted-foreground mt-0.5">אנשים</p>
           </div>
         </div>
       </div>
@@ -99,63 +93,63 @@ export default function ExportCenter() {
             key={opt.type}
             onClick={() => runExport(opt.type)}
             disabled={!!exporting}
-            className="w-full bg-white rounded-2xl p-4 shadow-sm border border-slate-100 text-right active:scale-[0.98] transition-all disabled:opacity-60"
+            className="w-full min-h-[84px] bg-card rounded-2xl p-4 border border-border text-right active:scale-[0.97] active:bg-muted transition-transform duration-150 ease-out disabled:opacity-60"
           >
             <div className="flex items-center gap-4">
-              <div className={`w-12 h-12 ${opt.color} rounded-2xl flex items-center justify-center text-white flex-shrink-0`}>
+              <div className="w-12 h-12 bg-muted rounded-2xl flex items-center justify-center text-foreground flex-shrink-0">
                 {exporting === opt.type ? (
-                  <div className="w-5 h-5 border-2 border-white/40 border-t-white rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-foreground/25 border-t-foreground rounded-full animate-spin" />
                 ) : opt.icon}
               </div>
               <div className="flex-1">
-                <p className="font-bold text-slate-900">{opt.title}</p>
-                <p className="text-xs text-slate-400 mt-0.5">{opt.desc}</p>
+                <p className="text-base font-bold text-foreground">{opt.title}</p>
+                <p className="text-sm text-muted-foreground mt-0.5">{opt.desc}</p>
               </div>
             </div>
             {exporting === opt.type && opt.type === 'zip' && progress > 0 && (
               <div className="mt-3">
-                <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                  <div className="h-full bg-purple-500 rounded-full transition-all" style={{ width: `${progress}%` }} />
+                <div className="h-2 bg-muted rounded-full overflow-hidden">
+                  <div className="h-full bg-primary rounded-full origin-right transition-transform [transition-duration:420ms] ease-out" style={{ transform: `scaleX(${progress / 100})` }} />
                 </div>
-                <p className="text-xs text-slate-400 mt-1">{progress}%</p>
+                <p className="text-sm text-muted-foreground mt-1 tabular-nums">{progress}%</p>
               </div>
             )}
           </button>
         ))}
 
         {result && (
-          <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+          <div role="status" className="bg-ok/10 border border-ok/30 rounded-2xl p-4">
             <div className="flex items-start gap-3">
-              <CheckCircle className="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <CheckCircle className="w-5 h-5 text-ok flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-emerald-900">ייצוא הצליח!</p>
-                <p className="text-sm text-emerald-700 mt-1">קובץ: {result.filename}</p>
+                <p className="font-semibold text-foreground">הייצוא הצליח</p>
+                <p className="text-sm text-foreground mt-1 break-all">קובץ: {result.filename}</p>
                 {result.counts && (
-                  <p className="text-xs text-emerald-600 mt-1">
+                  <p className="text-sm text-muted-foreground mt-1 tabular-nums">
                     {result.counts.households} בתים · {result.counts.people} אנשים · {result.counts.photos} תמונות
                   </p>
                 )}
-                <p className="text-xs text-emerald-500 mt-1">הקובץ ירד לתיקיית ההורדות</p>
+                <p className="text-sm text-muted-foreground mt-1">הקובץ ירד לתיקיית ההורדות</p>
               </div>
             </div>
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
+          <div role="alert" className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4">
             <div className="flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+              <AlertCircle className="w-5 h-5 text-destructive flex-shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-red-900">שגיאה בייצוא</p>
-                <p className="text-sm text-red-700 mt-1">{error}</p>
+                <p className="font-semibold text-foreground">שגיאה בייצוא</p>
+                <p className="text-sm text-destructive mt-1">{error}</p>
               </div>
             </div>
           </div>
         )}
 
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-700">
-          <p className="font-semibold mb-1">הערה לשימוש אופליין</p>
-          <p className="text-xs">הייצוא נוצר מהנתונים המקומיים בלבד ואינו דורש חיבור לאינטרנט. הקבצים ירדו ישירות למכשיר.</p>
+        <div className="bg-muted rounded-2xl p-4 text-sm text-foreground">
+          <p className="font-semibold mb-1">עובד גם בלי אינטרנט</p>
+          <p className="text-sm text-muted-foreground">הייצוא נוצר מהנתונים המקומיים בלבד ואינו דורש חיבור לאינטרנט. הקבצים ירדו ישירות למכשיר.</p>
         </div>
       </div>
     </div>

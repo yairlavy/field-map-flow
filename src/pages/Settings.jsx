@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Smartphone, Trash2, AlertTriangle } from 'lucide-react';
-import { createPageUrl } from '@/utils';
+import { ArrowRight, Smartphone, Trash2, AlertTriangle, Check } from 'lucide-react';
 import { getSetting, setSetting } from '../components/db/database';
 import { db } from '../components/db/database';
 import ConfirmDialog from '../components/census/ConfirmDialog';
@@ -49,75 +48,76 @@ export default function Settings() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900" dir="rtl">
-      <div className="bg-white dark:bg-slate-800 px-4 pb-5 shadow-sm page-header">
+    <div className="min-h-screen bg-background" dir="rtl">
+      <div className="bg-card px-4 pb-5 border-b border-border page-header">
         <div className="flex items-center justify-between">
-          <button onClick={() => navigate(-1)} className="p-2 rounded-xl bg-slate-100 dark:bg-slate-700 select-none">
-            <ArrowRight className="w-5 h-5 text-slate-600 dark:text-slate-300" />
+          <button onClick={() => navigate(-1)} aria-label="חזרה" className="w-12 h-12 flex items-center justify-center rounded-xl bg-muted text-foreground select-none active:scale-[0.97] transition-transform duration-150 ease-out">
+            <ArrowRight className="w-6 h-6" />
           </button>
-          <h1 className="text-base font-bold text-slate-900 dark:text-white">הגדרות</h1>
+          <h1 className="text-lg font-bold text-foreground">הגדרות</h1>
           <StatusBar />
         </div>
       </div>
 
       <div className="px-4 py-5 space-y-4">
         {/* Device Info */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div className="bg-card rounded-2xl p-4 border border-border">
           <div className="flex items-center gap-3 mb-3">
-            <div className="w-8 h-8 bg-slate-100 rounded-xl flex items-center justify-center">
-              <Smartphone className="w-4 h-4 text-slate-500" />
-            </div>
-            <h2 className="font-semibold text-slate-900">מזהה מכשיר</h2>
+            <Smartphone className="w-5 h-5 text-muted-foreground" />
+            <h2 className="font-semibold text-foreground">מזהה מכשיר</h2>
           </div>
-          <div className="bg-slate-50 rounded-xl px-4 py-3 font-mono text-sm text-slate-600">{deviceId}</div>
-          <p className="text-xs text-slate-400 mt-2">מזהה ייחודי למכשיר זה, נכלל בכל ייצוא</p>
+          <div className="bg-background rounded-xl px-4 py-3 font-mono text-sm text-foreground break-all" dir="ltr">{deviceId}</div>
+          <p className="text-sm text-muted-foreground mt-2">מזהה ייחודי למכשיר זה, נכלל בכל ייצוא</p>
         </div>
 
         {/* Stats */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <h2 className="font-semibold text-slate-900 mb-3">נתונים מקומיים</h2>
+        <div className="bg-card rounded-2xl p-4 border border-border">
+          <h2 className="font-semibold text-foreground mb-3">נתונים מקומיים</h2>
           <div className="flex gap-4">
-            <div className="flex-1 bg-slate-50 rounded-xl p-3 text-center">
-              <p className="text-2xl font-black text-slate-900">{stats.households}</p>
-              <p className="text-xs text-slate-500">בתים</p>
+            <div className="flex-1 bg-background rounded-xl p-3 text-center">
+              <p className="text-3xl font-bold tabular-nums text-foreground">{stats.households}</p>
+              <p className="text-sm text-muted-foreground">בתים</p>
             </div>
-            <div className="flex-1 bg-slate-50 rounded-xl p-3 text-center">
-              <p className="text-2xl font-black text-slate-900">{stats.people}</p>
-              <p className="text-xs text-slate-500">אנשים</p>
+            <div className="flex-1 bg-background rounded-xl p-3 text-center">
+              <p className="text-3xl font-bold tabular-nums text-foreground">{stats.people}</p>
+              <p className="text-sm text-muted-foreground">אנשים</p>
             </div>
           </div>
         </div>
 
         {/* Camera Quality */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <h2 className="font-semibold text-slate-900 mb-3">איכות מצלמה</h2>
+        <div className="bg-card rounded-2xl p-4 border border-border">
+          <h2 className="font-semibold text-foreground mb-3">איכות מצלמה</h2>
           <div className="flex gap-2">
             {[{ v: 'low', l: 'נמוך' }, { v: 'medium', l: 'בינוני' }, { v: 'high', l: 'גבוה' }].map(opt => (
-              <button key={opt.v} onClick={() => setQuality(opt.v)} className={`flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors ${quality === opt.v ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-600'}`}>
+              <button key={opt.v} onClick={() => setQuality(opt.v)} aria-pressed={quality === opt.v} className={`flex-1 h-12 rounded-xl text-base font-medium transition-colors duration-150 ease-out active:scale-[0.97] ${quality === opt.v ? 'bg-foreground text-background' : 'bg-muted text-foreground'}`}>
                 {opt.l}
               </button>
             ))}
           </div>
-          <p className="text-xs text-slate-400 mt-2">איכות נמוכה יותר = פחות שטח אחסון</p>
+          <p className="text-sm text-muted-foreground mt-2">איכות נמוכה יותר = פחות שטח אחסון</p>
         </div>
 
         {/* Duplicate Warning */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+        <div className="bg-card rounded-2xl p-4 border border-border">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-semibold text-slate-900">אזהרת כפיל</h2>
-              <p className="text-xs text-slate-400 mt-0.5">התרה על שם זהה באותו בית</p>
+              <h2 className="font-semibold text-foreground">אזהרת כפיל</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">התרה על שם זהה באותו בית</p>
             </div>
-            <button onClick={() => setDupWarn(!dupWarn)} className={`w-12 h-6 rounded-full transition-colors ${dupWarn ? 'bg-blue-600' : 'bg-slate-300'} relative`}>
-              <span className={`absolute top-0.5 w-5 h-5 bg-white rounded-full shadow transition-all ${dupWarn ? 'left-6' : 'left-0.5'}`} />
+            <button role="switch" aria-checked={dupWarn} aria-label="אזהרת כפיל" onClick={() => setDupWarn(!dupWarn)} className="h-12 w-16 flex items-center justify-center flex-shrink-0">
+              <span className={`relative w-12 h-7 rounded-full transition-colors duration-150 ease-out ${dupWarn ? 'bg-ok' : 'bg-input'}`}>
+                {/* RTL: off sits at the start (right), on travels left */}
+                <span className={`absolute top-0.5 right-0.5 w-6 h-6 bg-card rounded-full transition-transform duration-150 ease-out ${dupWarn ? '-translate-x-5' : 'translate-x-0'}`} />
+              </span>
             </button>
           </div>
         </div>
 
         {/* App Info */}
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <h2 className="font-semibold text-slate-900 mb-2">אפליקציה</h2>
-          <div className="space-y-1 text-sm text-slate-500">
+        <div className="bg-card rounded-2xl p-4 border border-border">
+          <h2 className="font-semibold text-foreground mb-2">אפליקציה</h2>
+          <div className="space-y-1 text-sm text-muted-foreground">
             <p>גרסה: 1.0.0</p>
             <p>שפה: עברית (RTL)</p>
             <p>אחסון: מקומי בלבד (Offline-First)</p>
@@ -125,24 +125,24 @@ export default function Settings() {
         </div>
 
         {/* Save Button */}
-        <button onClick={save} className="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold text-base active:scale-[0.98] transition-all shadow-lg shadow-blue-200">
-          {saved ? '✓ נשמר!' : 'שמור הגדרות'}
+        <button onClick={save} className="w-full h-14 bg-primary text-primary-foreground rounded-2xl font-bold text-lg active:scale-[0.97] transition-transform duration-150 ease-out flex items-center justify-center gap-2">
+          {saved ? <><Check className="w-5 h-5" strokeWidth={2.5} />נשמר</> : 'שמור הגדרות'}
         </button>
 
         {/* Danger Zone */}
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
+        <div className="bg-destructive/10 border border-destructive/30 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-3">
-            <AlertTriangle className="w-4 h-4 text-red-600" />
-            <h2 className="font-semibold text-red-900">אזור מסוכן</h2>
+            <AlertTriangle className="w-5 h-5 text-destructive" />
+            <h2 className="font-semibold text-foreground">אזור מסוכן</h2>
           </div>
           <button
             onClick={() => setShowClearConfirm(true)}
-            className="w-full py-3 bg-red-600 text-white rounded-xl font-medium text-sm active:scale-95 transition-transform flex items-center justify-center gap-2"
+            className="w-full h-12 bg-destructive text-destructive-foreground rounded-xl font-semibold text-base active:scale-[0.97] transition-transform duration-150 ease-out flex items-center justify-center gap-2"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-5 h-5" />
             מחק את כל הנתונים
           </button>
-          <p className="text-xs text-red-500 mt-2 text-center">פעולה זו בלתי הפיכה! ייצא נתונים לפני מחיקה.</p>
+          <p className="text-sm text-destructive mt-2 text-center">פעולה זו בלתי הפיכה! ייצא נתונים לפני מחיקה.</p>
         </div>
       </div>
 
