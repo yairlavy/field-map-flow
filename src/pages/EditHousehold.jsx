@@ -7,7 +7,8 @@ import StatusBar from '../components/ui/StatusBar';
 
 export default function EditHousehold() {
   const navigate = useNavigate();
-  const params = new URLSearchParams(window.location.search);
+  // Read once: during the exit animation the address already belongs to the next page
+  const [params] = useState(() => new URLSearchParams(window.location.search));
   const householdId = params.get('id');
 
   const [form, setForm] = useState({ houseNumber: '', area: '', address: '', gpsLat: '', gpsLng: '', notes: '' });
